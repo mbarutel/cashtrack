@@ -13,6 +13,7 @@ categories:
     priority: 100
 
   - title: "Anastasia Transfer"
+    transfer: true
     keywords:
       - "to xx1300"
       - "to xx9058"

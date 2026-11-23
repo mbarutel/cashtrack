@@ -38,9 +38,19 @@ pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
         ],
     )
     .header(header)
-    .block(Block::bordered().title(format!(" Transactions ({}) ", app.rows.len())))
+    .block(Block::bordered().title(title(app)))
     .row_highlight_style(Style::new().reversed())
     .highlight_symbol("▶ ");
 
     frame.render_stateful_widget(table, area, &mut app.table);
+}
+
+fn title(app: &App) -> String {
+    match &app.filter {
+        Some(category) => format!(
+            " Transactions . {category} ({}) - Esc clears filter ",
+            app.rows.len()
+        ),
+        None => format!(" Transaction ({}) ", app.rows.len()),
+    }
 }

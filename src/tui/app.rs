@@ -98,7 +98,7 @@ pub struct App {
 impl App {
     pub fn new(state: &mut State) -> Result<Self> {
         let today = Local::now().date_naive();
-        let period = TimePeriod::Monthly;
+        let period = TimePeriod::Yearly;
 
         let mut app = Self {
             today,

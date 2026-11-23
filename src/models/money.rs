@@ -2,7 +2,6 @@ use rust_decimal::Decimal;
 
 pub fn format_decimal(amount: Decimal) -> String {
     let s = amount.round_dp(2).to_string();
-    println!("{:?}", s);
     let (num, frac) = s.split_once('.').unwrap_or((s.as_str(), "00"));
     let (sign, int) = num.strip_prefix('-').map_or(("", num), |i| ("-", i));
 
@@ -10,8 +9,6 @@ pub fn format_decimal(amount: Decimal) -> String {
     if sign == "-" {
         capacity += 1;
     }
-
-    println!("Capacity calculated for {:?} -> {:?}", amount, capacity);
 
     let mut out = String::with_capacity(capacity);
     for (i, c) in int.chars().enumerate() {
