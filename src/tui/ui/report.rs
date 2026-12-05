@@ -146,7 +146,6 @@ fn render_categories(frame: &mut Frame, area: Rect, app: &mut App) {
     let header = Row::new([
         Cell::from("Category"),
         right("Total"),
-        Cell::from(""),
         right("Share"),
         right("#"),
         Cell::from(""),
@@ -158,7 +157,6 @@ fn render_categories(frame: &mut Frame, area: Rect, app: &mut App) {
         Row::new([
             Cell::from(c.name.as_str()),
             Cell::from(Text::from(format_decimal(c.total)).right_aligned()),
-            Cell::from(bar(share)).style(Style::new().fg(Color::Cyan)),
             Cell::from(Text::from(format!("{}%", pct(share))).right_aligned()),
             Cell::from(Text::from(c.count.to_string()).right_aligned()),
             Cell::from(trend(c, prev)),
@@ -182,7 +180,7 @@ fn render_categories(frame: &mut Frame, area: Rect, app: &mut App) {
         r.spending_by_category.len()
     )))
     .row_highlight_style(Style::new().reversed())
-    .highlight_symbol("▶ ");
+    .highlight_symbol(" ▶ ");
 
     frame.render_stateful_widget(table, area, &mut app.category_table);
 }

@@ -1,6 +1,6 @@
 use crate::{config::Category, models::UNCATEGORISED};
 
-pub fn categorizer(categories: &Vec<Category>, description: &str) -> String {
+pub fn categorizer(categories: &[Category], description: &str) -> String {
     let mut result = UNCATEGORISED.to_string();
     let mut last_prio_level = 0;
 

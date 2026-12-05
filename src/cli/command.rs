@@ -3,9 +3,10 @@ use chrono::Local;
 use std::path::Path;
 
 use crate::{
+    State,
     cli::text,
     models::{Bank, DateRange, TimePeriod},
-    services, State,
+    services,
 };
 
 fn range_for(period: Option<TimePeriod>) -> Option<DateRange> {
@@ -23,6 +24,34 @@ pub fn report(state: &mut State, period: Option<TimePeriod>) -> Result<()> {
     let range = range_for(period);
     let report = services::report(state, range)?;
     text::print_report(&report);
+    Ok(())
+}
+
+pub fn recategorize(state: &mut State, period: Option<TimePeriod>) -> Result<()> {
+    let transactions = services::transactions(state, range_for(period))?;
+    let mut updated_transaction = Vec::new();
+    let transactions_length = transactions.len();
+
+    for mut transaction in transactions {
+        let category = services::categorizer(state.config.categories(), &transaction.description);
+
+        if transaction.category == category {
+            continue;
+        }
+
+        transaction.category = category;
+
+        updated_transaction.push(transaction);
+    }
+
+    state.db.update_transactions(&updated_transaction)?;
+
+    println!(
+        "{} rows updated out of {}",
+        updated_transaction.len(),
+        transactions_length
+    );
+
     Ok(())
 }
 

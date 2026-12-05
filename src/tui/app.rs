@@ -18,8 +18,8 @@ impl Screen {
 
     pub fn title(self) -> &'static str {
         match self {
-            Screen::Report => "Report",
-            Screen::Transactions => "Transactions",
+            Screen::Report => " Report ",
+            Screen::Transactions => " Transactions ",
         }
     }
 
@@ -31,19 +31,10 @@ impl Screen {
     }
 }
 
-// pub struct App {
-//     pub today: NaiveDate,
-//     pub period: TimePeriod,
-//     pub range: Option<DateRange>,
-//     pub rows: Vec<Transaction>,
-//     pub table: TableState,
-//     pub should_quit: bool,
-// }
 pub struct App {
     pub today: NaiveDate,
     pub screen: Screen,
     pub period: TimePeriod,
-    /// None = all time.
     pub range: Option<DateRange>,
 
     /// Transactions screen: rows after `filter` is applied
@@ -56,55 +47,16 @@ pub struct App {
     pub should_quit: bool,
 }
 
-// impl App {
-//     pub fn new(state: &mut State) -> Result<Self> {
-//         let today = Local::now().date_naive();
-//         let period = TimePeriod::Yearly;
-//         let range = Some(period.range_containing(today));
-//         let rows = services::transactions(state, range)?;
-
-//         let mut table = TableState::default();
-//         if !rows.is_empty() {
-//             table.select(Some(0));
-//         }
-
-//         Ok(Self {
-//             today,
-//             period,
-//             range,
-//             rows,
-//             table,
-//             should_quit: false,
-//         })
-//     }
-
-//     pub fn set_range(&mut self, state: &mut State, range: Option<DateRange>) -> Result<()> {
-//         self.range = range;
-//         self.rows = services::transactions(state, range)?;
-//         self.table = TableState::default();
-//         if !self.rows.is_empty() {
-//             self.table.select(Some(0));
-//         }
-//         Ok(())
-//     }
-
-//     pub fn set_period(&mut self, state: &mut State, period: TimePeriod) -> Result<()> {
-//         let anchor = self.range.map_or(self.today, |r| r.start);
-//         self.period = period;
-//         self.set_range(state, Some(period.range_containing(anchor)))
-//     }
-// }
-
 impl App {
     pub fn new(state: &mut State) -> Result<Self> {
-        let today = Local::now().date_naive();
-        let period = TimePeriod::Yearly;
+        let latest_date = state.db.last_dated_row()?.date;
+        let period = TimePeriod::Monthly;
 
         let mut app = Self {
-            today,
+            today: latest_date,
             screen: Screen::Report,
             period,
-            range: Some(period.range_containing(today)),
+            range: Some(period.range_containing(latest_date)),
             rows: Vec::new(),
             table: TableState::default(),
             filter: None,
@@ -125,7 +77,6 @@ impl App {
         }
         self.rows = rows;
         self.table = select_first_if_any(self.rows.len());
-
         self.report = services::report(state, self.range)?;
         self.prev_report = match self.range {
             Some(range) => Some(services::report(state, Some(range.prev(self.period)))?),

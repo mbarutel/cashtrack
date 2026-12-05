@@ -40,7 +40,7 @@ pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
     .header(header)
     .block(Block::bordered().title(title(app)))
     .row_highlight_style(Style::new().reversed())
-    .highlight_symbol("▶ ");
+    .highlight_symbol(" ▶ ");
 
     frame.render_stateful_widget(table, area, &mut app.table);
 }

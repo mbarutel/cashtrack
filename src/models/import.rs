@@ -15,7 +15,7 @@ pub enum Bank {
 impl Bank {
     pub fn parse(self, path: &Path) -> Result<Vec<ParsedRow>> {
         let has_headers = match self {
-            Self::Commonwealth => false,
+            Self::Commonwealth => true,
             Self::Westpac => true,
         };
 
@@ -62,7 +62,14 @@ pub struct ParsedRow {
 }
 
 #[derive(Deserialize, Debug)]
-struct CommonwealthRow(String, Decimal, String);
+struct CommonwealthRow {
+    #[serde(rename = "Transaction Date")]
+    date: String,
+    #[serde(rename = "Description")]
+    description: String,
+    #[serde(rename = "Amount")]
+    amount: Option<Decimal>,
+}
 
 #[derive(Deserialize, Debug)]
 struct WestpacRow {
@@ -81,9 +88,9 @@ impl TryFrom<CommonwealthRow> for ParsedRow {
 
     fn try_from(row: CommonwealthRow) -> Result<Self, Self::Error> {
         Ok(ParsedRow {
-            date: NaiveDate::parse_from_str(&row.0, "%d/%m/%Y")?,
-            amount: row.1,
-            description: collapse_whitespace(&row.2),
+            date: NaiveDate::parse_from_str(&row.date, "%d/%m/%Y")?,
+            amount: row.amount.unwrap_or(Decimal::ZERO),
+            description: collapse_whitespace(&row.description),
         })
     }
 }

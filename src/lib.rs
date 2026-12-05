@@ -19,6 +19,7 @@ pub fn run() -> Result<()> {
     match cli.command {
         None => tui::run(&mut state)?,
         Some(Command::Report { time_period }) => cli::report(&mut state, time_period)?,
+        Some(Command::Recategorize { time_period }) => cli::recategorize(&mut state, time_period)?,
         Some(Command::List { time_period }) => cli::list(&mut state, time_period)?,
         Some(Command::Import { csv_path, bank }) => cli::import(&mut state, &csv_path, bank)?,
     }

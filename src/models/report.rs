@@ -118,7 +118,7 @@ fn sorted(map: HashMap<&str, CategorySummary>) -> Vec<CategorySummary> {
     // summaries.sort_unstable_by(|a, b| a.total.cmp(&b.total));
 
     let mut values: Vec<CategorySummary> = map.into_values().collect();
-    values.sort_by(|a, b| a.total.cmp(&b.total).then_with(|| a.name.cmp(&b.name)));
+    values.sort_by(|a, b| b.total.cmp(&a.total).then_with(|| b.name.cmp(&a.name)));
 
     values
 }

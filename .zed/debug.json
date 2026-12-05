@@ -1,6 +1,6 @@
 [
   {
-    "label": "list",
+    "label": "tui",
     "adapter": "CodeLLDB",
     "request": "launch",
     "build": {
@@ -10,7 +10,7 @@
     "program": "$ZED_WORKTREE_ROOT/target/debug/cashtrack",
     "cwd": "$ZED_WORKTREE_ROOT",
     "sourceLanguages": ["rust"],
-    "args": ["list", "monthly"]
+    "args": []
   },
   {
     "label": "import",
@@ -24,5 +24,18 @@
     "cwd": "$ZED_WORKTREE_ROOT",
     "sourceLanguages": ["rust"],
     "args": ["import", "--csv-path", "commonwealth_export.csv", "--bank", "commonwealth"]
+  },
+  {
+    "label": "recategorize (all)",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": {
+      "command": "cargo",
+      "args": ["build"]
+    },
+    "program": "$ZED_WORKTREE_ROOT/target/debug/cashtrack",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "sourceLanguages": ["rust"],
+    "args": ["recategorize"]
   },
 ]

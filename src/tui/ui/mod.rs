@@ -66,7 +66,7 @@ fn render_header(frame: &mut Frame, area: ratatui::layout::Rect, app: &App) {
         Tabs::new(Screen::ALL.iter().map(|s| s.title()))
             .select(selected)
             .highlight_style(Style::new().bold().reversed())
-            .divider(" "),
+            .divider("|"),
         tabs,
     );
 }

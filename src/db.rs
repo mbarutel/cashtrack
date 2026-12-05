@@ -70,6 +70,26 @@ impl Database {
         Ok(inserted)
     }
 
+    pub fn update_transactions(&mut self, transactions: &[Transaction]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        {
+            let mut stmt = tx.prepare(
+                "UPDATE
+                    transactions
+                SET
+                    category = ?1
+                WHERE
+                    id = ?2",
+            )?;
+
+            for transaction in transactions {
+                stmt.execute(params![transaction.category, transaction.id])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn list_transactions(
         &mut self,
         from: &NaiveDate,
@@ -128,7 +148,7 @@ impl Database {
         Ok(transactions)
     }
 
-    pub fn count(&mut self) -> Result<usize> {
+    pub fn _count(&mut self) -> Result<usize> {
         let mut stmt = self.conn.prepare("SELECT COUNT(*) FROM transactions")?;
 
         let count: i64 = stmt.query_row([], |row| row.get(0))?;
@@ -136,10 +156,27 @@ impl Database {
         Ok(count as usize)
     }
 
-    pub fn last_row(&mut self) -> Result<Transaction> {
-        // Do we want the latest row inserted, latest row based on date?
-        // And do we consider bank?
-        unimplemented!()
+    pub fn last_dated_row(&mut self) -> Result<Transaction> {
+        let mut stmt = self.conn.prepare(
+            "SELECT
+                id,
+                date,
+                amount,
+                category,
+                description,
+                bank
+            FROM
+                transactions
+            ORDER BY
+                date
+            DESC LIMIT 1",
+        )?;
+
+        let transaction = stmt.query_one([], |row| {
+            Transaction::try_from(row).map_err(|_| rusqlite::Error::QueryReturnedNoRows)
+        })?;
+
+        Ok(transaction)
     }
 }
 

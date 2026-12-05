@@ -3,7 +3,7 @@ mod text;
 
 use crate::models::{Bank, TimePeriod};
 use clap::{Parser, Subcommand};
-pub use command::{import, list, report};
+pub use command::{import, list, recategorize, report};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -15,6 +15,10 @@ pub struct Cli {
 #[derive(Subcommand)]
 pub enum Command {
     Report {
+        #[command(subcommand)]
+        time_period: Option<TimePeriod>,
+    },
+    Recategorize {
         #[command(subcommand)]
         time_period: Option<TimePeriod>,
     },

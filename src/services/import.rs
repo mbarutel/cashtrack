@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use std::{
     path::Path,
     time::{Duration, Instant},
@@ -22,8 +22,8 @@ pub fn import(state: &mut State, path: &Path, bank: Bank) -> Result<ImportSummar
     let start = Instant::now();
 
     let mut transactions: Vec<NewTransaction> = bank
-        .parse(path)
-        .with_context(|| format!("importing {}", path.display()))?
+        .parse(path)?
+        // .with_context(|| format!("importing {}", path.display()))?
         .into_iter()
         .map(|row| NewTransaction {
             date: row.date,
