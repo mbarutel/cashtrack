@@ -56,6 +56,10 @@ fn handle_global_key(app: &mut App, state: &mut State, key: KeyEvent) -> Result<
             if let Some(range) = app.range {
                 let next_range = range.next(app.period);
 
+                if next_range.start > app.reference_date {
+                    return Ok(true);
+                }
+
                 app.set_range(state, Some(next_range))?;
             }
         }

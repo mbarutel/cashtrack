@@ -126,10 +126,10 @@ fn delta(current: Decimal, previous: Option<Decimal>, up_is_good: bool) -> Span<
 
 fn pace(app: &App) -> Option<String> {
     let range = app.range?;
-    if !range.contains(app.today) {
+    if !range.contains(app.reference_date) {
         return None;
     }
-    let elapsed = Decimal::from((app.today - range.start).num_days() + 1);
+    let elapsed = Decimal::from((app.reference_date - range.start).num_days() + 1);
     let total = Decimal::from((range.end - range.start).num_days() + 1);
     let projected = app.report.spending / elapsed * total;
     Some(format!(
@@ -185,7 +185,7 @@ fn render_categories(frame: &mut Frame, area: Rect, app: &mut App) {
     frame.render_stateful_widget(table, area, &mut app.category_table);
 }
 
-fn bar(share_pct: Decimal) -> String {
+fn _bar(share_pct: Decimal) -> String {
     let halves = (share_pct / Decimal::ONE_HUNDRED * Decimal::from(BAR_WIDTH * 2))
         .round()
         .try_into()

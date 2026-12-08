@@ -1,5 +1,5 @@
 use anyhow::Result;
-use chrono::{Local, NaiveDate};
+use chrono::NaiveDate;
 use ratatui::widgets::TableState;
 
 use crate::{
@@ -18,8 +18,8 @@ impl Screen {
 
     pub fn title(self) -> &'static str {
         match self {
-            Screen::Report => " Report ",
-            Screen::Transactions => " Transactions ",
+            Screen::Report => "Report",
+            Screen::Transactions => "Transactions",
         }
     }
 
@@ -32,7 +32,7 @@ impl Screen {
 }
 
 pub struct App {
-    pub today: NaiveDate,
+    pub reference_date: NaiveDate,
     pub screen: Screen,
     pub period: TimePeriod,
     pub range: Option<DateRange>,
@@ -53,7 +53,7 @@ impl App {
         let period = TimePeriod::Monthly;
 
         let mut app = Self {
-            today: latest_date,
+            reference_date: latest_date,
             screen: Screen::Report,
             period,
             range: Some(period.range_containing(latest_date)),
@@ -94,7 +94,7 @@ impl App {
 
     /// Switch granularity, anchored on the current range's start (or today for all-time).
     pub fn set_period(&mut self, state: &mut State, period: TimePeriod) -> Result<()> {
-        let anchor = self.range.map_or(self.today, |r| r.start);
+        let anchor = self.range.map_or(self.reference_date, |r| r.start);
         self.period = period;
         self.set_range(state, Some(period.range_containing(anchor)))
     }

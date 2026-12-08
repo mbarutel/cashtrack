@@ -4,6 +4,7 @@ mod transactions;
 use ratatui::{
     layout::{Constraint, Layout},
     style::{Style, Stylize},
+    symbols,
     text::Line,
     widgets::Tabs,
     Frame,
@@ -65,8 +66,8 @@ fn render_header(frame: &mut Frame, area: ratatui::layout::Rect, app: &App) {
     frame.render_widget(
         Tabs::new(Screen::ALL.iter().map(|s| s.title()))
             .select(selected)
-            .highlight_style(Style::new().bold().reversed())
-            .divider("|"),
+            .highlight_style(Style::new().underlined())
+            .divider(symbols::DOT),
         tabs,
     );
 }
@@ -108,7 +109,7 @@ mod tests {
         ];
         let prev = vec![tx(9, 1, "-600.00", "Rent", "Transfer To Castle Property")];
         App {
-            today: d(5),
+            reference_date: d(5),
             screen,
             period: TimePeriod::Monthly,
             range: Some(TimePeriod::Monthly.range_containing(d(5))),
