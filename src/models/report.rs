@@ -28,6 +28,47 @@ pub struct Report {
     pub daily_spending: BTreeMap<NaiveDate, Decimal>,
 }
 
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct ReportV2 {
+    pub income: Decimal,
+    pub spending: Decimal,
+    pub spending_by_category: Vec<CategorySummary>,
+    pub income_by_category: Vec<CategorySummary>,
+}
+
+impl ReportV2 {
+    pub fn new(transactions: &[Transaction]) -> Self {
+        let mut report = ReportV2::default();
+        let mut spending: HashMap<&str, CategorySummary> = HashMap::new();
+        let mut income: HashMap<&str, CategorySummary> = HashMap::new();
+
+        for tran in transactions {
+            if tran.amount.is_zero() {
+                continue;
+            }
+
+            let is_debit = tran.amount < Decimal::ZERO;
+            let magnitude = tran.amount.abs();
+
+            match is_debit {
+                true => {
+                    report.spending += magnitude;
+                    bump(&mut spending, &tran.category, magnitude);
+                }
+                false => {
+                    report.income += magnitude;
+                    bump(&mut income, &tran.category, magnitude);
+                }
+            }
+        }
+
+        report.spending_by_category = sorted(spending);
+        report.income_by_category = sorted(income);
+
+        report
+    }
+}
+
 impl Report {
     pub fn new(transactions: &[Transaction], transfer_categories: &HashSet<String>) -> Self {
         let mut report = Report::default();

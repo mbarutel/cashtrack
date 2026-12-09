@@ -13,7 +13,16 @@ pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
     let header = Row::new(["Date", "Amount", "Category", "Description"])
         .style(Style::new().bold().underlined());
 
-    let rows = app.rows.iter().map(|t| {
+    let range = app
+        .reports
+        .get(&app.cursor)
+        .expect("hahah you failed here")
+        .transaction_range
+        .clone();
+
+    let transactions = &app.rows[range];
+
+    let rows = transactions.iter().map(|t| {
         let amount_style = if t.amount < Decimal::ZERO {
             Style::new().fg(Color::Red)
         } else {

@@ -9,7 +9,7 @@ pub enum TimePeriod {
     Yearly,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DateRange {
     pub start: NaiveDate,
     pub end: NaiveDate,

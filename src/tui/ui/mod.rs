@@ -39,10 +39,11 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 }
 
 fn render_header(frame: &mut Frame, area: ratatui::layout::Rect, app: &App) {
-    let range = match app.range {
-        Some(range) => format!("{} · {range}", app.period),
-        None => "All time".to_string(),
-    };
+    // let range = match app.range {
+    //     Some(range) => format!("{} · {range}", app.period),
+    //     None => "All time".to_string(),
+    // };
+    let range = format!("{} . {}", app.period, app.cursor);
 
     let tabs_width = Screen::ALL
         .iter()

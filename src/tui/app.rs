@@ -1,9 +1,14 @@
+use std::{
+    collections::BTreeMap,
+    ops::{Add, Range},
+};
+
 use anyhow::Result;
-use chrono::NaiveDate;
+use chrono::{Days, NaiveDate};
 use ratatui::widgets::TableState;
 
 use crate::{
-    models::{DateRange, Report, TimePeriod, Transaction},
+    models::{report::ReportV2, DateRange, Report, TimePeriod, Transaction},
     services, State,
 };
 
@@ -39,12 +44,21 @@ pub struct App {
 
     /// Transactions screen: rows after `filter` is applied
     pub rows: Vec<Transaction>,
+    pub reports: BTreeMap<DateRange, PeriodValue>,
+    pub cursor: DateRange,
+
     pub table: TableState,
     pub filter: Option<String>,
     pub report: Report,
     pub prev_report: Option<Report>,
     pub category_table: TableState,
     pub should_quit: bool,
+}
+
+#[derive(Debug)]
+pub struct PeriodValue {
+    pub report: ReportV2,
+    pub transaction_range: Range<usize>,
 }
 
 impl App {
@@ -56,7 +70,10 @@ impl App {
             reference_date: latest_date,
             screen: Screen::Report,
             period,
-            range: Some(period.range_containing(latest_date)),
+            // range: Some(period.range_containing(latest_date)),
+            range: None,
+            reports: BTreeMap::default(),
+            cursor: period.range_containing(latest_date),
             rows: Vec::new(),
             table: TableState::default(),
             filter: None,
@@ -71,7 +88,8 @@ impl App {
 
     /// Reload everything derived from `range` / `filter` from the database.
     pub fn load(&mut self, state: &mut State) -> Result<()> {
-        let mut rows = services::transactions(state, self.range)?;
+        // let mut rows = services::transactions(state, self.range)?;
+        let mut rows = services::transactions(state, None)?;
         if let Some(category) = &self.filter {
             rows.retain(|t| &t.category == category);
         }
@@ -83,6 +101,28 @@ impl App {
             None => None,
         };
         self.category_table = select_first_if_any(self.report.spending_by_category.len());
+
+        // Reports loading. This will have to go to its own implementaiton at some point
+        let mut date = self.rows.last().unwrap().date;
+        loop {
+            let range = self.period.range_containing(date);
+            if range.start >= self.reference_date {
+                break;
+            }
+
+            let start_idx = self.rows.partition_point(|t| range.end < t.date);
+            let end_idx = self.rows.partition_point(|t| range.start < t.date);
+
+            self.reports.insert(
+                range,
+                PeriodValue {
+                    report: ReportV2::new(&&self.rows[start_idx..end_idx]),
+                    transaction_range: start_idx..end_idx,
+                },
+            );
+
+            date = range.end.add(Days::new(1));
+        }
 
         Ok(())
     }
