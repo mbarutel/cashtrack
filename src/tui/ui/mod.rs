@@ -76,10 +76,10 @@ fn render_header(frame: &mut Frame, area: ratatui::layout::Rect, app: &App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::{Report, TimePeriod, Transaction};
+    use crate::models::{DateRange, Report, TimePeriod, Transaction};
     use chrono::NaiveDate;
     use ratatui::{backend::TestBackend, widgets::TableState, Terminal};
-    use std::collections::HashSet;
+    use std::collections::{BTreeMap, HashSet};
 
     fn d(day: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(2026, 8, day).unwrap()
@@ -120,6 +120,7 @@ mod tests {
             table: TableState::default().with_selected(0),
             filter: None,
             category_table: TableState::default().with_selected(0),
+            reports: BTreeMap::default(),
             should_quit: false,
         }
     }

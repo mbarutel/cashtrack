@@ -16,7 +16,7 @@ pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
     let range = app
         .reports
         .get(&app.cursor)
-        .expect("hahah you failed here")
+        .expect("The `app.cursor` is out of bounds")
         .transaction_range
         .clone();
 

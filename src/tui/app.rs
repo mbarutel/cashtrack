@@ -8,7 +8,7 @@ use chrono::{Days, NaiveDate};
 use ratatui::widgets::TableState;
 
 use crate::{
-    models::{report::ReportV2, DateRange, Report, TimePeriod, Transaction},
+    models::{report::ReportV2, DateRange, Report, TimePeriod, Timeline, Transaction},
     services, State,
 };
 
@@ -37,21 +37,22 @@ impl Screen {
 }
 
 pub struct App {
-    pub reference_date: NaiveDate,
+    pub reference_date: NaiveDate, // to be removed
     pub screen: Screen,
-    pub period: TimePeriod,
-    pub range: Option<DateRange>,
+    pub period: TimePeriod,       // to be removed
+    pub range: Option<DateRange>, // to be removed
 
     /// Transactions screen: rows after `filter` is applied
-    pub rows: Vec<Transaction>,
+    pub rows: Vec<Transaction>, // moved to timeline
     pub reports: BTreeMap<DateRange, PeriodValue>,
-    pub cursor: DateRange,
-
+    pub cursor: DateRange, // moved to timeline
     pub table: TableState,
-    pub filter: Option<String>,
-    pub report: Report,
-    pub prev_report: Option<Report>,
+    pub filter: Option<String>,      // to be removed I think?
+    pub report: Report,              // to be removed
+    pub prev_report: Option<Report>, // to be removed
     pub category_table: TableState,
+
+    pub timeline: Timeline,
     pub should_quit: bool,
 }
 
@@ -72,8 +73,6 @@ impl App {
             period,
             // range: Some(period.range_containing(latest_date)),
             range: None,
-            reports: BTreeMap::default(),
-            cursor: period.range_containing(latest_date),
             rows: Vec::new(),
             table: TableState::default(),
             filter: None,
@@ -81,6 +80,10 @@ impl App {
             prev_report: None,
             category_table: TableState::default(),
             should_quit: false,
+
+            // ---
+            reports: BTreeMap::default(),
+            cursor: period.range_containing(latest_date),
         };
         app.load(state)?;
         Ok(app)

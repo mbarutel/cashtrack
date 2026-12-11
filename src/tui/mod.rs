@@ -6,6 +6,7 @@ use ratatui::crossterm::{
     cursor,
     event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
 };
+use rusqlite::Error::ExecuteReturnedResults;
 
 use crate::{
     models::{TimePeriod, UNCATEGORISED},
@@ -49,25 +50,18 @@ fn handle_global_key(app: &mut App, state: &mut State, key: KeyEvent) -> Result<
         }
         (KeyCode::Tab, _) => app.screen = app.screen.next(),
         (KeyCode::Left, _) => {
-            // if let Some(range) = app.range {
-            //     let prev_range = range.prev(app.period);
+            let prev = app.cursor.prev(app.period);
 
-            //     app.set_range(state, Some(prev_range))?;
-
-            // }
-            app.cursor = app.cursor.prev(app.period);
+            if app.reports.get(&prev).is_some() {
+                app.cursor = prev;
+            }
         }
         (KeyCode::Right, _) => {
-            // if let Some(range) = app.range {
-            //     let next_range = range.next(app.period);
+            let next = app.cursor.next(app.period);
 
-            //     if next_range.start > app.reference_date {
-            //         return Ok(true);
-            //     }
-
-            //     app.set_range(state, Some(next_range))?;
-            // }
-            app.cursor = app.cursor.next(app.period);
+            if app.reports.get(&next).is_some() {
+                app.cursor = app.cursor.next(app.period);
+            }
         }
         (KeyCode::Char('a'), _) => app.set_range(state, None)?,
         (KeyCode::Char('w'), _) => app.set_period(state, TimePeriod::Weekly)?,
